@@ -33,38 +33,44 @@ Sistemas interesantes que tiene el GM:
 - Lo primero es descargar la última versión del repositorio. Puedes hacerlo desde aquí: https://github.com/javier-es/DownTown-RP/releases/latest y haciendo click
 en Source code (ya sea zip o tar.gz según te convenga)
 
-- Descomprimir el archivo descargado, ir al archivo mysql.lua de la resource sql y escribir las credenciales de MySQL.
-```bash
-	local server = "127.0.0.1"
-	local user = "USUARIO_DB"
-	local password = "CLAVE_DB"
-	local db = "NOMBRE_DB"
-	local port = 3306
+- Descomprimir el archivo descargado, ir al archivo `mysql.lua` de la resource `sql` y configurar `DB_CONFIG` eligiendo `type = "mysql"` (y las credenciales de MySQL) o `type = "sqlite"` (no requiere servidor MySQL externo ni módulos adicionales).
+```lua
+local DB_CONFIG = {
+	type = "mysql", -- "mysql" o "sqlite"
+
+	-- Configuración SQLite (usada si type == "sqlite")
+	sqlitePath = "server.db", -- Se guarda en resources/sql/server.db
+
+	-- Configuración MySQL / MariaDB (usada si type == "mysql")
+	host = "127.0.0.1",
+	port = 3306,
+	dbname = "NOMBRE_DB",
+	user = "USUARIO_DB",
+	password = "CLAVE_DB",
+	socket = "", -- Opcional en Linux, ej: "/var/lib/mysql/mysql.sock"
+	charset = "utf8mb4",
+
+	options = "autoreconnect=1;batch=1;share=1;log=1",
+	autoInit = true, -- Crea las tablas automáticamente si la base está vacía
+	schemaFile = "server.sql",
+	checkTable = "wcf1_user",
+}
 ```
 
-- Importar el archivo server.sql que se encuentra en la carpeta db a una base de datos. Puedes hacerlo a través de phpMyAdmin o del gestor de bases de datos que utilices.
+- Con `autoInit = true`, al arrancar el servidor la resource `sql` crea automáticamente todas las tablas y datos iniciales tanto en **SQLite** como en **MySQL** (si la base está vacía) usando `resources/sql/server.sql` (copia idéntica a `db/server.sql`). También puedes importar `db/server.sql` manualmente en MySQL/MariaDB con phpMyAdmin o CLI.
 **IMPORTANTE** si vienes de MTA-Paradise, asegúrate primero de vaciar la base de datos, eliminando todas las tablas. Sino, te encontrarás problemas con no poder iniciar sesión,
 no poder crear interiores, vehículos, etcétera.
 
-- **IMPORTANTE**: sólo es necesario importar el login.sql si se pretende integrar sistemas web (foro, CAU...) con el GM. Para lo que es el servidor, no es necesario.
+- **IMPORTANTE**: sólo es necesario `login.sql` si se pretende integrar sistemas web (foro, CAU...) con el GM. Para lo que es el servidor, no es necesario.
 
-- En el archivo mtaserver.conf, al final del mismo (donde aparecen las resources que se iniciarán al arrancar el servido) sólo debe aparecer:
+- En el archivo mtaserver.conf, al final del mismo (donde aparecen las resources que se iniciarán al arrancar el servidor) sólo debe aparecer:
 ```bash
     <resource src="((Logs-Downtown))" startup="1" protected="1" />
     <resource src="sql" startup="1" protected="1" />
     <resource src="players" startup="1" />
     <resource src="gresources" startup="1" protected="1" />
 ```
-- Descarga el módulo MySQL que necesites desde https://wiki.multitheftauto.com/wiki/Modules/MTA-MySQL y sigue las instrucciones para su instalación.
-Básicamente, si descargas la versión de 32 bits, lo único que debes de hacer es crear una carpeta llamada modules (mods/deathmatch/modules) y poner ahí el módulo.
-
-- Igualmente, en el mtaserver.conf deberás especificar qué módulo necesitas (mta_mysql.dll para Windows; mta_mysql.so para Linux)
-```bash
-    <module src="mta_mysql.dll"/> <!-- Windows -->
-    <module src="mta_mysql.so"/> <!-- Linux -->
-```
-
-- En el caso de Linux, puede ser necesario algún módulo más. Consúltalo aquí: https://linux.mtasa.com/
+- **Ya NO es necesario** descargar ni instalar el módulo externo `mta_mysql.dll` / `mta_mysql.so` ni añadir `<module src="mta_mysql..."/>` en `mtaserver.conf`: el gamemode usa exclusivamente las funciones nativas `dbConnect` / `dbQuery` / `dbPoll` / `dbPrepareString` de MTA:SA.
 
 - Copia la carpeta resources y el archivo acl.xml a mods/deathmatch (**IMPORTANTE** elimina primero la carpeta resources o vacíala para evitar que se mezclen sistemas de otra GM)
 
@@ -74,17 +80,13 @@ Básicamente, si descargas la versión de 32 bits, lo único que debes de hacer 
 
 ## Posibles fallos durante la instalación
 
-- La mayoría de los problemas surgen debido a los módulos de MySQL, necesarios para el correcto funcionamiento. Sigue los pasos descritos
-en la Wiki de MTA para no tener problemas: https://wiki.multitheftauto.com/wiki/Modules/MTA-MySQL
+- El gamemode usa las funciones nativas de base de datos de MTA:SA (`dbConnect`), por lo que no requiere módulos externos de MySQL. Si usas `type = "mysql"`, verifica que las credenciales en `DB_CONFIG` de `resources/sql/mysql.lua` sean correctas y que MySQL/MariaDB esté accesible. Si usas `type = "sqlite"`, solo asegúrate de que el servidor tenga permisos de escritura en `resources/sql/`.
 
-- Las credenciales de la base de datos (MySQL) deberán de ser editadas en la resource sql, archivo mysql.lua. ¡El archivo settings.xml
-de MTA-Paradise SERÁ IGNORADO!
+- Las credenciales o ruta SQLite deberán de ser editadas en la resource `sql`, archivo `mysql.lua`. ¡El archivo `settings.xml` de MTA-Paradise SERÁ IGNORADO!
 
-- Si te da error al importar el archivo server.sql a través de tu gestor de bases de datos, asegúrate de que la base de datos está **vacía**
-  
-- Si al abrir el servidor se cierra solo, el problema será 99% relacionado con MySQL. Comprueba que has seguido todos los pasos, y que estás usando el módulo mta_mysql(.dll en Windows y .so en Linux). Comprueba que dicho módulo esté en la carpeta correcta (en la que indican en la Wiki de MTA del enlace anterior) y, por último, comprueba que las credenciales en resources/sql/mysql.lua sean las correctas.
+- Si te da error al importar el archivo `db/server.sql` manualmente en MySQL/MariaDB, asegúrate de que la base de datos está **vacía** (o deja `autoInit = true` para que se creen las tablas automáticamente).
 
-- Es muy interesante revisar el archivo mods\deathmatch\logs\server.log en caso de que haya errores. Lo mejor es borrar el fichero, abrir el servidor y cerrarlo (o esperar a que se cierre solo) y, después, revisar este archivo.
+- Si al abrir el servidor se cierra solo, revisa el archivo `mods\deathmatch\logs\server.log` para confirmar si `dbConnect` devolvió algún error de credenciales, host o permisos.
 
 - Si has descargado este GM con anterioridad y no podías ni crear interiores ni crear vehículos, decirte que esos fallos han sido **solucionados.** Descarga la última versión.
 ## Integración con foro SMF

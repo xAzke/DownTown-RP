@@ -407,30 +407,6 @@
         <right name="function.aclGroupRemoveACL" access="false"></right>
         <right name="function.aclGroupAddObject" access="false"></right>
         <right name="function.aclGroupRemoveObject" access="false"></right>
-        <right name="function.mysql_connect" access="false"></right>
-        <right name="function.mysql_close" access="false"></right>
-        <right name="function.mysql_errno" access="false"></right>
-        <right name="function.mysql_error" access="false"></right>
-        <right name="function.mysql_ping" access="false"></right>
-        <right name="function.mysql_select_db" access="false"></right>
-        <right name="function.mysql_escape_string" access="false"></right>
-        <right name="function.mysql_affected_rows" access="false"></right>
-        <right name="function.mysql_change_user" access="false"></right>
-        <right name="function.mysql_get_character_set_info" access="false"></right>
-        <right name="function.mysql_get_client_info" access="false"></right>
-        <right name="function.mysql_get_client_version" access="false"></right>
-        <right name="function.mysql_get_host_info" access="false"></right>
-        <right name="function.mysql_get_proto_info" access="false"></right>
-        <right name="function.mysql_get_server_info" access="false"></right>
-        <right name="function.mysql_get_server_version" access="false"></right>
-        <right name="function.mysql_hex_string" access="false"></right>
-        <right name="function.mysql_info" access="false"></right>
-        <right name="function.mysql_insert_id" access="false"></right>
-        <right name="function.mysql_query" access="false"></right>
-        <right name="function.mysql_unbuffered_query" access="false"></right>
-        <right name="function.mysql_set_character_set" access="false"></right>
-        <right name="function.mysql_stat" access="false"></right>
-        <right name="function.mysql_warning_count" access="false"></right>
         <right name="command.setidlekicker" access="false"></right>
         <right name="command.getscreen" access="false"></right>
         <right name="command.shout" access="false"></right>
@@ -580,30 +556,6 @@
         <right name="function.aclGroupRemoveACL" access="false"></right>
         <right name="function.aclGroupAddObject" access="false"></right>
         <right name="function.aclGroupRemoveObject" access="false"></right>
-        <right name="function.mysql_connect" access="false"></right>
-        <right name="function.mysql_close" access="false"></right>
-        <right name="function.mysql_errno" access="false"></right>
-        <right name="function.mysql_error" access="false"></right>
-        <right name="function.mysql_ping" access="false"></right>
-        <right name="function.mysql_select_db" access="false"></right>
-        <right name="function.mysql_escape_string" access="false"></right>
-        <right name="function.mysql_affected_rows" access="false"></right>
-        <right name="function.mysql_change_user" access="false"></right>
-        <right name="function.mysql_get_character_set_info" access="false"></right>
-        <right name="function.mysql_get_client_info" access="false"></right>
-        <right name="function.mysql_get_client_version" access="false"></right>
-        <right name="function.mysql_get_host_info" access="false"></right>
-        <right name="function.mysql_get_proto_info" access="false"></right>
-        <right name="function.mysql_get_server_info" access="false"></right>
-        <right name="function.mysql_get_server_version" access="false"></right>
-        <right name="function.mysql_hex_string" access="false"></right>
-        <right name="function.mysql_info" access="false"></right>
-        <right name="function.mysql_insert_id" access="false"></right>
-        <right name="function.mysql_query" access="false"></right>
-        <right name="function.mysql_unbuffered_query" access="false"></right>
-        <right name="function.mysql_set_character_set" access="false"></right>
-        <right name="function.mysql_stat" access="false"></right>
-        <right name="function.mysql_warning_count" access="false"></right>
         <right name="command.setidlekicker" access="false"></right>
         <right name="command.getscreen" access="false"></right>
         <right name="command.shout" access="false"></right>
@@ -745,30 +697,6 @@
         <right name="function.aclGroupRemoveACL" access="false"></right>
         <right name="function.aclGroupAddObject" access="false"></right>
         <right name="function.aclGroupRemoveObject" access="false"></right>
-        <right name="function.mysql_connect" access="false"></right>
-        <right name="function.mysql_close" access="false"></right>
-        <right name="function.mysql_errno" access="false"></right>
-        <right name="function.mysql_error" access="false"></right>
-        <right name="function.mysql_ping" access="false"></right>
-        <right name="function.mysql_select_db" access="false"></right>
-        <right name="function.mysql_escape_string" access="false"></right>
-        <right name="function.mysql_affected_rows" access="false"></right>
-        <right name="function.mysql_change_user" access="false"></right>
-        <right name="function.mysql_get_character_set_info" access="false"></right>
-        <right name="function.mysql_get_client_info" access="false"></right>
-        <right name="function.mysql_get_client_version" access="false"></right>
-        <right name="function.mysql_get_host_info" access="false"></right>
-        <right name="function.mysql_get_proto_info" access="false"></right>
-        <right name="function.mysql_get_server_info" access="false"></right>
-        <right name="function.mysql_get_server_version" access="false"></right>
-        <right name="function.mysql_hex_string" access="false"></right>
-        <right name="function.mysql_info" access="false"></right>
-        <right name="function.mysql_insert_id" access="false"></right>
-        <right name="function.mysql_query" access="false"></right>
-        <right name="function.mysql_unbuffered_query" access="false"></right>
-        <right name="function.mysql_set_character_set" access="false"></right>
-        <right name="function.mysql_stat" access="false"></right>
-        <right name="function.mysql_warning_count" access="false"></right>
         <right name="command.setidlekicker" access="false"></right>
         <right name="command.getscreen" access="false"></right>
         <right name="command.shout" access="false"></right>
@@ -1242,30 +1170,6 @@
         <right name="command.setworldproperty" access="false"></right>
     </acl>
     <acl name="sql">
-        <right name="function.mysql_connect" access="true"></right>
-        <right name="function.mysql_close" access="true"></right>
-        <right name="function.mysql_errno" access="true"></right>
-        <right name="function.mysql_error" access="true"></right>
-        <right name="function.mysql_ping" access="true"></right>
-        <right name="function.mysql_select_db" access="true"></right>
-        <right name="function.mysql_escape_string" access="true"></right>
-        <right name="function.mysql_affected_rows" access="true"></right>
-        <right name="function.mysql_change_user" access="true"></right>
-        <right name="function.mysql_get_character_set_info" access="true"></right>
-        <right name="function.mysql_get_client_info" access="true"></right>
-        <right name="function.mysql_get_client_version" access="true"></right>
-        <right name="function.mysql_get_host_info" access="true"></right>
-        <right name="function.mysql_get_proto_info" access="true"></right>
-        <right name="function.mysql_get_server_info" access="true"></right>
-        <right name="function.mysql_get_server_version" access="true"></right>
-        <right name="function.mysql_hex_string" access="true"></right>
-        <right name="function.mysql_info" access="true"></right>
-        <right name="function.mysql_insert_id" access="true"></right>
-        <right name="function.mysql_query" access="true"></right>
-        <right name="function.mysql_unbuffered_query" access="true"></right>
-        <right name="function.mysql_set_character_set" access="true"></right>
-        <right name="function.mysql_stat" access="true"></right>
-        <right name="function.mysql_warning_count" access="true"></right>
         <right name="function.shutdown" access="true"></right>
         <right name="command.setidlekicker" access="false"></right>
         <right name="command.getscreen" access="false"></right>

@@ -354,7 +354,7 @@ function deleteMueble ( player, muebleID, aviso )
 						if v2.index then
 							muebleConCosas = true
 							exports.items:give(player, v2.item, v2.value, v2.name, v2.value2 )
-							exports.sql:query_free("DELETE FROM items_muebles WHERE index = "..tonumber(v2.index))
+							exports.sql:query_free("DELETE FROM items_muebles WHERE `index` = "..tonumber(v2.index))
 						end
 					end
 					if muebleConCosas == true then
@@ -535,7 +535,7 @@ function guardarMuebles (player)
 				for k2, v2 in ipairs(exports.sql:query_assoc("SELECT * FROM items_muebles WHERE muebleID = "..tonumber(v.muebleID))) do
 					if v2.index then
 						exports.items:give(player, v2.item, v2.value, v2.name, v2.value2 )
-						exports.sql:query_free("DELETE FROM items_muebles WHERE index = "..tonumber(v2.index))
+						exports.sql:query_free("DELETE FROM items_muebles WHERE `index` = "..tonumber(v2.index))
 					end
 				end
 				if v.skin == 2332 and tonumber(v.extra) > 0 then -- Hacer que al eliminar la caja fuerte de el dinero en mano del PJ

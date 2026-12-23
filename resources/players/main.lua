@@ -374,6 +374,37 @@ addEventHandler( getResourceName( resource ) .. ":ready", root,
 
 local loginAttempts = { }
 local triedTokenAuth = { }
+local sessionTokens = { }
+
+local function sha1Lower( str )
+	return hash( "sha1", tostring( str ) ):lower( )
+end
+
+local function computeLoginToken( username, salt, storedPassword, playerHash )
+	local part1 = sha1Lower( username .. playerHash )
+	local part2 = sha1Lower( salt .. sha1Lower( playerHash .. sha1Lower( salt .. sha1Lower( username .. sha1Lower( storedPassword ) ) ) ) )
+	return part1 .. part2
+end
+
+local function computeMtaSalt( username, storedPassword, salt )
+	return sha1Lower( username .. sha1Lower( storedPassword .. salt ) ):sub( 1, 30 )
+end
+
+local function verifyPasswordHash( storedPassword, salt, password )
+	if type( storedPassword ) ~= "string" or type( salt ) ~= "string" then
+		return false
+	end
+	local storedLower = storedPassword:lower( )
+	local rawSha1 = hash( "sha1", password )
+	-- Compatibilidad con hashes creados desde MTA clásico (SHA1 interno en mayúsculas)
+	local mtaHash = sha1Lower( salt .. sha1Lower( salt .. rawSha1 ) )
+	if storedLower == mtaHash then
+		return true
+	end
+	-- Compatibilidad con hashes creados desde web/login (SHA1 interno en minúsculas)
+	local webHash = sha1Lower( salt .. sha1Lower( salt .. rawSha1:lower( ) ) )
+	return storedLower == webHash
+end
 
 local function getPlayerHash( player, remoteIP )
 	local ip = getPlayerIP( player ) or "255.255.255.0"
@@ -389,9 +420,10 @@ addEventHandler( getResourceName( resource ) .. ":login", root,
 		if (source == client) or (source and not client) then
 			triedTokenAuth[ source ] = true
 			if username and password and #username > 0 and #password > 0 then
-				local info, error = exports.sql:query_assoc_single( "SELECT CONCAT(SHA1(CONCAT(username, '%s')),SHA1(CONCAT(salt, SHA1(CONCAT('%s',SHA1(CONCAT(salt, SHA1(CONCAT(username, SHA1(password)))))))))) AS token FROM wcf1_user WHERE `username` = '%s' AND password = SHA1(CONCAT(salt, SHA1(CONCAT(salt, '" .. hash("sha1", password) .. "'))))", getPlayerHash( source ), getPlayerHash( source ), username )
+				local row = exports.sql:query_assoc_single( "SELECT userID, username, password, salt FROM wcf1_user WHERE LOWER(`username`) = LOWER('%s') LIMIT 1", username )
+				local valid = row and verifyPasswordHash( row.password, row.salt, password )
 				p[ source ] = nil
-				if not info then
+				if not valid then
 					triggerClientEvent( source, getResourceName( resource ) .. ":loginResult", source, 1 ) -- Wrong username/password
 					loginAttempts[ source ] = ( loginAttempts[ source ] or 0 ) + 1
 					if loginAttempts[ source ] >= 30 then
@@ -403,7 +435,9 @@ addEventHandler( getResourceName( resource ) .. ":login", root,
 					end
 				else
 					loginAttempts[ source ] = nil
-					performLogin( source, info.token, true )
+					local token = computeLoginToken( tostring( row.username ), tostring( row.salt ), tostring( row.password ), getPlayerHash( source ) )
+					sessionTokens[ token ] = tonumber( row.userID )
+					performLogin( source, token, true )
 				end
 			end
 		end
@@ -415,7 +449,26 @@ function performLogin( source, token, isPasswordAuth, ip )
 		triedTokenAuth[ source ] = true
 		if token then
 			if #token == 80 then
-				local info = exports.sql:query_assoc_single( "SELECT userID, username, banned, activationCode, activationReason, SUBSTRING(LOWER(SHA1(CONCAT(userName,SHA1(CONCAT(password,salt))))),1,30) AS salts, userOptions FROM wcf1_user WHERE CONCAT(SHA1(CONCAT(username, '%s')),SHA1(CONCAT(salt, SHA1(CONCAT('%s',SHA1(CONCAT(salt, SHA1(CONCAT(username, SHA1(password)))))))))) = '%s' LIMIT 1", getPlayerHash( source, ip ), getPlayerHash( source, ip ), token )
+				local info = nil
+				local cachedUserID = sessionTokens[ token ]
+				if cachedUserID then
+					sessionTokens[ token ] = nil
+					info = exports.sql:query_assoc_single( "SELECT userID, username, password, salt, banned, activationCode, activationReason, userOptions FROM wcf1_user WHERE userID = " .. tonumber( cachedUserID ) .. " LIMIT 1" )
+				else
+					local playerHash = getPlayerHash( source, ip )
+					local users = exports.sql:query_assoc( "SELECT userID, username, password, salt, banned, activationCode, activationReason, userOptions FROM wcf1_user" )
+					if users then
+						for _, row in ipairs( users ) do
+							if row.username and row.salt and row.password and computeLoginToken( tostring( row.username ), tostring( row.salt ), tostring( row.password ), playerHash ) == token then
+								info = row
+								break
+							end
+						end
+					end
+				end
+				if info then
+					info.salts = computeMtaSalt( tostring( info.username ), tostring( info.password ), tostring( info.salt ) )
+				end
 				p[ source ] = nil
 				if not info then
 					if isPasswordAuth then
@@ -516,7 +569,7 @@ local function savePlayer( player )
 			if gordura < 0 then gordura = 0 end
 			if musculatura < 0 then musculatura = 0 end
 			if tpd < 0 then tpd = 0 end
-			local sql, error = exports.sql:query_free( "UPDATE characters SET musculatura = " ..musculatura.. ", gordura = " .. gordura .. ", cansancio = " .. cansancio .. ", sed = " .. sed .. ", hambre = " .. hambre .. ", tpd = " .. tpd .. ", x = " .. x .. ", y = " .. y .. ", z = " .. z .. ", dimension = " .. dimension .. ", interior = " .. interior .. ", rotation = " .. getPedRotation( player ) .. ", health = " .. math.floor( getElementHealth( player ) ) .. ", armor = " .. math.floor( getPedArmor( player ) ) .. ", weapons = " .. getWeaponString( player ) .. ", lastLogin = NOW() WHERE characterID = " .. tonumber( getCharacterID( player ) ) )
+			local sql, error = exports.sql:query_free( "UPDATE characters SET musculatura = " ..musculatura.. ", gordura = " .. gordura .. ", cansancio = " .. cansancio .. ", sed = " .. sed .. ", hambre = " .. hambre .. ", tpd = " .. tpd .. ", x = " .. x .. ", y = " .. y .. ", z = " .. z .. ", dimension = " .. dimension .. ", interior = " .. interior .. ", rotation = " .. getPedRotation( player ) .. ", health = " .. math.floor( getElementHealth( player ) ) .. ", armor = " .. math.floor( getPedArmor( player ) ) .. ", weapons = " .. getWeaponString( player ) .. ", lastLogin = CURRENT_TIMESTAMP WHERE characterID = " .. tonumber( getCharacterID( player ) ) )
 		end
 	end
 end
@@ -759,7 +812,7 @@ addEventHandler( getResourceName( resource ) .. ":spawn", root,
 					showCursor( source, false )
 					
 					-- set last login to now
-					exports.sql:query_free( "UPDATE characters SET lastLogin = NOW() WHERE characterID = " .. tonumber( charID ) )
+					exports.sql:query_free( "UPDATE characters SET lastLogin = CURRENT_TIMESTAMP WHERE characterID = " .. tonumber( charID ) )
 					exports.logs:addLogMessage("login", char.characterName.. " ha logueado. IP: "..getPlayerIP(source)..". Serial: "..getPlayerSerial(source)..".\n")
 					if char.condiciones < exports.condiciones:getVersion() then
 						local cons = exports.sql:query_assoc_single("SELECT * FROM `condiciones` ORDER BY `condiciones`.`version` DESC LIMIT 1")

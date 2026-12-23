@@ -15,7 +15,7 @@
 	 exports.chat:me(thePlayer, "redacta una multa y se la entrega al sujeto", "(/multar)")
 	 outputChatBox("El agente "..agente.." te ha multado con la cantidad de "..precio.."$.", otro, 0, 255, 0)
 	 outputChatBox("Razón: "..razon..".", otro, 0, 255, 0)
-	 local sql, error = exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, precio, '"%s"', 1, '"%s"' }, ", " ) .. ")", agente, razon )
+	 local sql, error = exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, precio, "'%s'", 1, "'%s'" }, ", " ) .. ")", agente, razon )
 	 if error then
 	 outputDebugString(error)
 	 end
@@ -43,7 +43,7 @@ function multar2 ( thePlayer, commandName, otherPlayer, precio, ... )
 	-- if getDistanceBetweenPoints3D(x, y, z, x2, y2, z2) > 10 then outputChatBox("Estás demasiado lejos para multar a " .. nombre, thePlayer, 255, 0, 0) return end
 	 outputChatBox("Has multado a " ..nombre.. " la cantidad de " ..tostring(precio).. "$.", thePlayer, 0, 255, 0)
 	 outputChatBox("Razón: "..razon..".", thePlayer, 0, 255, 0)
-	 local sql, error = exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, precio, '"%s"', 1, '"%s"' }, ", " ) .. ")", agente, razon )
+	 local sql, error = exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, precio, "'%s'", 1, "'%s'" }, ", " ) .. ")", agente, razon )
 	 if error then
 	 outputDebugString(error)
 	 end
@@ -59,7 +59,7 @@ addCommandHandler("multar2", multar2)
 
 function addMulta (characterID, cantidad, agente, estado, razon)
 	if characterID and cantidad and agente and estado and razon then
-		local sql, error = exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, cantidad, '"%s"', estado, '"%s"' }, ", " ) .. ")", agente, razon )
+		local sql, error = exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, cantidad, "'%s'", estado, "'%s'" }, ", " ) .. ")", agente, razon )
 		if sql and not error then
 			return true
 		else
@@ -79,7 +79,7 @@ function multarveh ( thePlayer, commandName, idveh, precio, ... )
 			if tostring(characterID) == "nil" then outputChatBox("ID del vehículo incorrecto, o el vehículo ha sido desguazado.", thePlayer, 255, 0, 0) return end
 			outputChatBox("Has multado al titular del vehículo " ..tostring(idveh).. " la cantidad de " ..precio.. "$.", thePlayer, 0, 255, 0)
 			outputChatBox("Razón: "..razon..".", thePlayer, 0, 255, 0)
-			exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, precio, '"%s"', 1, '"%s"' }, ", " ) .. ")", agente, razon )
+			exports.sql:query_insertid( "INSERT INTO multas (characterID, cantidad, agente, estado, razon) VALUES (" .. table.concat( { characterID, precio, "'%s'", 1, "'%s'" }, ", " ) .. ")", agente, razon )
 		else
 			outputChatBox("Síntaxis: /multarveh [idveh] [cantidad] [razon]", thePlayer, 255, 255, 255)
 		end

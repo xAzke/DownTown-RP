@@ -34,7 +34,7 @@ addEventHandler( "players:register", root,
 					-- client length checks are the same
 					if #username >= 3 and #password >= 8 then
 						-- see if that username is free at all
-						local info, errTest = exports.sql:query_assoc_single( "SELECT COUNT(userID) AS usercount FROM wcf1_user WHERE username = '%s'", username )
+						local info, errTest = exports.sql:query_assoc_single( "SELECT COUNT(userID) AS usercount FROM wcf1_user WHERE LOWER(username) = LOWER('%s')", username )
 						local info2 = exports.sql:query_assoc( "SELECT regIP, lastIP, regSerial FROM wcf1_user" )
 						if not info then
 							triggerClientEvent( source, "players:registrationResult", source, 1 )
@@ -54,7 +54,8 @@ addEventHandler( "players:register", root,
 							for i = 1, 40 do
 								salt = salt .. chars[ math.random( 1, #chars ) ]
 							end
-							local userID, error = exports.sql:query_insertid( "INSERT INTO wcf1_user (username,salt,password) VALUES ('%s', '%s', SHA1(CONCAT('%s', SHA1(CONCAT('%s', '" .. hash("sha1", password) .. "')))))", username, salt, salt, salt )
+							local passHash = hash( "sha1", salt .. hash( "sha1", salt .. hash( "sha1", password ):lower( ) ):lower( ) ):lower( )
+							local userID, error = exports.sql:query_insertid( "INSERT INTO wcf1_user (username,salt,password) VALUES ('%s', '%s', '%s')", username, salt, passHash )
 							if error then
 								outputDebugString(error)
 								triggerClientEvent( source, "players:registrationResult", source, 4 )

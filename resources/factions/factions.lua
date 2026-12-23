@@ -303,18 +303,33 @@ end
 
 --
 
+local function parseSqlTimestampDays( tsStart, tsEnd )
+	if type( tsStart ) ~= "string" or type( tsEnd ) ~= "string" then
+		return nil
+	end
+	local y1, m1, d1 = tsStart:match( "(%d%d%d%d)%-(%d%d)%-(%d%d)" )
+	local y2, m2, d2 = tsEnd:match( "(%d%d%d%d)%-(%d%d)%-(%d%d)" )
+	if not y1 or not y2 then
+		return nil
+	end
+	local t1 = os.time( { year = tonumber( y1 ), month = tonumber( m1 ), day = tonumber( d1 ), hour = 0, min = 0, sec = 0 } )
+	local t2 = os.time( { year = tonumber( y2 ), month = tonumber( m2 ), day = tonumber( d2 ), hour = 0, min = 0, sec = 0 } )
+	return math.floor( ( t2 - t1 ) / 86400 )
+end
+
 addEvent( "faction:show", true )
 addEventHandler( "faction:show", root,
 	function( fnum )
 		if source == client then
 			local faction = fnum and fnum < 0 and p[ source ].rfactions[ -fnum ] and p[ source ].rfactions[ -fnum ].id or p[ source ].factions[ fnum or 1 ]
 			if faction then
-				local result = exports.sql:query_assoc( "SELECT c.characterName, cf.factionLeader, cf.factionRank, cf.factionSueldo, DATEDIFF(NOW(),c.lastLogin) AS days FROM character_to_factions cf LEFT JOIN characters c ON c.characterID = cf.characterID WHERE cf.factionID = " .. faction .. " ORDER BY cf.factionRank DESC, c.characterName ASC" )
+				local result = exports.sql:query_assoc( "SELECT c.characterName, cf.factionLeader, cf.factionRank, cf.factionSueldo, c.lastLogin, CURRENT_TIMESTAMP AS nowTime FROM character_to_factions cf LEFT JOIN characters c ON c.characterID = cf.characterID WHERE cf.factionID = " .. faction .. " ORDER BY cf.factionRank DESC, c.characterName ASC" )
 				if result then
 					local members = { }
 					for key, value in ipairs( result ) do
 						if value.characterName and tostring(value.characterName) ~= "Ryan Harrish" then
-							table.insert( members, { tostring(value.characterName), value.factionLeader, value.factionRank, value.factionSueldo, exports.players:isLoggedIn( getPlayerFromName( value.characterName:gsub( " ", "_" ) ) ) and -1 or value.days } )
+							local days = parseSqlTimestampDays( value.lastLogin, value.nowTime )
+							table.insert( members, { tostring(value.characterName), value.factionLeader, value.factionRank, value.factionSueldo, exports.players:isLoggedIn( getPlayerFromName( value.characterName:gsub( " ", "_" ) ) ) and -1 or days } )
 						end
 					end
 					local pr = getFactionPresupuesto ( faction )
@@ -346,7 +361,7 @@ local function joinFaction( inviter, player, faction )
 					if not exports.sql:query_free( "INSERT INTO wcf1_user_to_groups (userID, groupID) VALUES (" .. exports.players:getUserID( player ) .. ", " .. factions[ faction ].group .. ")" ) then
 						exports.sql:query_free( "DELETE FROM wcf1_user_to_groups WHERE userID = " .. exports.players:getUserID( player ) .. " AND groupID = " .. factions[ faction ].group )
 						
-						exports.sql:query_free( "DELETE FROM character_to_factions WHERE characterID = " .. exports.players:getCharacterID( player ) .. " AND factionID = " .. faction .. " LIMIT 1" )
+						exports.sql:query_free( "DELETE FROM character_to_factions WHERE characterID = " .. exports.players:getCharacterID( player ) .. " AND factionID = " .. faction )
 						
 						outputChatBox( "Se ha producido un error, inténtalo de nuevo.", inviter, 255, 0, 0 )
 						
@@ -415,7 +430,7 @@ addEventHandler( "faction:leave", root,
 				if not hasObjectPermissionTo(source, 'command.modchat', false) then
 					outputChatBox("No puedes dejar la empresa por tu cuenta. Pide tu despido al jefe.", source, 255, 0, 0)
 				else	
-					if exports.sql:query_free( "DELETE FROM character_to_factions WHERE characterID = " .. exports.players:getCharacterID( source ) .. " AND factionID = " .. faction .. " LIMIT 1" ) then
+					if exports.sql:query_free( "DELETE FROM character_to_factions WHERE characterID = " .. exports.players:getCharacterID( source ) .. " AND factionID = " .. faction ) then
 						sendMessageToFaction( faction, "(( " .. getPlayerName( source ):gsub( "_", " " ) .. " abandonó la faccion " .. factions[ faction ].name .. ". ))", 255, 127, 0 )
 						
 						-- remove him from the tables
