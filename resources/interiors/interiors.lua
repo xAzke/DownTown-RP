@@ -127,7 +127,7 @@ addCommandHandler( "createinterior",
 			local interior = interiorPositions[ id:lower( ) ]
 			if interior then
 				local x, y, z = getElementPosition( player )
-				local insertid = exports.sql:query_insertid( "INSERT INTO interiors (outsideX, outsideY, outsideZ, outsideInterior, outsideDimension, insideX, insideY, insideZ, insideInterior, interiorName, interiorType, interiorPrice, dropoffX, dropoffY, dropoffZ) VALUES (" .. table.concat( { x, y, z, getElementInterior( player ), getElementDimension( player ), interior.x, interior.y, interior.z, interior.interior, '"%s"', tonumber( type ), tonumber( price ), x, y, z }, ", " ) .. ")", name )
+				local insertid = exports.sql:query_insertid( "INSERT INTO interiors (outsideX, outsideY, outsideZ, outsideInterior, outsideDimension, insideX, insideY, insideZ, insideInterior, interiorName, interiorType, interiorPrice, dropoffX, dropoffY, dropoffZ) VALUES (" .. table.concat( { x, y, z, getElementInterior( player ), getElementDimension( player ), interior.x, interior.y, interior.z, interior.interior, "'%s'", tonumber( type ), tonumber( price ), x, y, z }, ", " ) .. ")", name )
 				if insertid then
 					loadInterior( insertid, x, y, z, 0, 0, 0, getElementInterior( player ), getElementDimension( player ), interior.x, interior.y, interior.z, 0, 0, 0, interior.interior, name, tonumber( price ), 0, tonumber( type ), 0, false, x, y, z, 0, 0, 0, 0)
 					outputChatBox( "Interior creado. (ID " .. insertid .. ")", player, 0, 255, 0 )

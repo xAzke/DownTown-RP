@@ -192,7 +192,7 @@ function retroactividadObjetivos(characterID)
 				addObjetivo(8, characterID)
 			end
 			-- Objetivo 9: reloj --
-			local sql3 = exports.sql:query_assoc_single("SELECT index FROM items WHERE item = 9 AND owner = "..characterID)
+			local sql3 = exports.sql:query_assoc_single("SELECT `index` FROM items WHERE item = 9 AND owner = "..characterID)
 			if sql3 and sql3.index then 
 				addObjetivo(9, characterID)
 			end

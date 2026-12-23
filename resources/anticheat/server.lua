@@ -44,6 +44,20 @@ function onIniciarSesion()
 end
 addEventHandler("onCharacterLogin", getRootElement(), onIniciarSesion)
  
+local function parseSqlTimestamp( ts )
+	if type( ts ) ~= "string" then return nil end
+	local y, m, d, H, M, S = ts:match( "(%d%d%d%d)%-(%d%d)%-(%d%d)[ T](%d%d):(%d%d):(%d%d)" )
+	if not y then return nil end
+	return os.time( {
+		year = tonumber( y ),
+		month = tonumber( m ),
+		day = tonumber( d ),
+		hour = tonumber( H ),
+		min = tonumber( M ),
+		sec = tonumber( S ),
+	} )
+end
+
 function onCerrarSesion()
 	local characterID = getElementData(source, "AC_charID")
 	local sesionID = getElementData(source, "AC_sesionID")
@@ -63,13 +77,16 @@ function onCerrarSesion()
 			elseif (tonumber(diferencia) >= 10000) then
 				estado = 2 -- Bloqueo de cuenta por seguridad
 			end
-			local sql_diff, err = exports.sql:query_assoc_single("SELECT TIME_TO_SEC(TIMEDIFF(CURRENT_TIMESTAMP(),`timestampLogin`)) AS `dtiempo` FROM `dinero_sesiones` WHERE `sesionID` = "..tostring(sesionID))
+			local sql_diff, err = exports.sql:query_assoc_single("SELECT `timestampLogin`, CURRENT_TIMESTAMP AS `ahora` FROM `dinero_sesiones` WHERE `sesionID` = "..tostring(sesionID))
 			if (err) then
 				exports.logs:addLogMessage("error-anticheat", tostring(err).." - sesionID "..tostring(sesionID))
 				outputDebugString(tostring(err))
 			end
-			local duracion_sesion = tonumber(tonumber(sql_diff.dtiempo)/3600)
-			local ratio = tonumber(diferencia/duracion_sesion)
+			local tLogin = sql_diff and parseSqlTimestamp(sql_diff.timestampLogin)
+			local tAhora = sql_diff and parseSqlTimestamp(sql_diff.ahora)
+			local dtiempo = (tLogin and tAhora) and math.max(0, tAhora - tLogin) or 0
+			local duracion_sesion = tonumber(dtiempo / 3600)
+			local ratio = (duracion_sesion and duracion_sesion > 0) and tonumber(diferencia / duracion_sesion) or nil
 			if ratio and tonumber(ratio) ~= nil then
 				if (tonumber(ratio) >= 8000) and (tonumber(ratio) < 18999) then 
 					estado = 4 -- Pedimos logs directamente, no es normal ganar + de 8000 / hora
@@ -84,7 +101,7 @@ function onCerrarSesion()
 		end
 		exports.sql:query_free("UPDATE dinero_sesiones SET cantidadLogout = '"..tostring(costeLogout).."' WHERE sesionID = "..tostring(sesionID))
 		exports.sql:query_free("UPDATE dinero_sesiones SET estadoSesion = '"..tostring(estado).."' WHERE sesionID = "..tostring(sesionID))
-		exports.sql:query_free("UPDATE dinero_sesiones SET timestampLogout = CURRENT_TIMESTAMP() WHERE sesionID = "..tostring(sesionID))
+		exports.sql:query_free("UPDATE dinero_sesiones SET timestampLogout = CURRENT_TIMESTAMP WHERE sesionID = "..tostring(sesionID))
 		removeElementData(source, "AC_sesionID")
 		if source then
 			outputChatBox("Sesión Nº ["..tostring(sesionID).."] cerrada.", source, 255, 255, 255)

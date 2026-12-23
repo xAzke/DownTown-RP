@@ -36,7 +36,7 @@ addCommandHandler( "createfuelpoint",
 		if ( ... ) then
 			local name = table.concat( { ... }, " " )
 			local x, y, z = getElementPosition( player )
-			if exports.sql:query_free( "INSERT INTO fuelpoints (posX, posY, posZ, name) VALUES(" .. table.concat( { x, y, z, '"%s"' }, ", " ) .. ")", name ) then
+			if exports.sql:query_free( "INSERT INTO fuelpoints (posX, posY, posZ, name) VALUES(" .. table.concat( { x, y, z, "'%s'" }, ", " ) .. ")", name ) then
 				local colshape = createColSphere( x, y, z+1, 3.5 )
 				setElementParent( colshape, fuelRoot )
 				setElementData( colshape, "name", tonumber( name ) or name )

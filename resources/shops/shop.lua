@@ -104,7 +104,7 @@ addCommandHandler( "createshop",
 				local rx, ry, rotation = getElementRotation( player )
 				local interior = getElementInterior( player )
 				local dimension = getElementDimension( player )
-				local shopID = exports.sql:query_insertid( "INSERT INTO shops (x, y, z, rotation, interior, dimension, configuration) VALUES (" .. table.concat( { x, y, z, rotation, interior, dimension, '"%s"' }, ", " ) .. ")", config )
+				local shopID = exports.sql:query_insertid( "INSERT INTO shops (x, y, z, rotation, interior, dimension, configuration) VALUES (" .. table.concat( { x, y, z, rotation, interior, dimension, "'%s'" }, ", " ) .. ")", config )
 				if shopID then
 					loadShop( shopID, x, y, z, tonumber(rotation), interior, dimension, config, 0 )
 					outputChatBox( "Has creado una nueva tienda con el ID " .. shopID .. ", tipo " .. config .. ".", player, 0, 255, 0 )

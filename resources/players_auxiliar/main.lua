@@ -24,11 +24,19 @@ addCommandHandler( "pagar",
 				if player ~= other then
 					local x, y, z = getElementPosition( player )
 					if getDistanceBetweenPoints3D( x, y, z, getElementPosition( other ) ) < 5 then
-						local sql = exports.sql:query_assoc_single("SELECT DATE(created) AS fecha1 FROM `characters` WHERE characterID = "..exports.players:getCharacterID(player))
-						local sql2 = exports.sql:query_assoc_single("SELECT CURRENT_DATE AS fecha2")
-						local sql3 = exports.sql:query_assoc_single("SELECT DATEDIFF('"..tostring(sql2.fecha2).."','"..tostring(sql.fecha1).."') AS diferencia")
-						if not sql3 then outputChatBox("Se ha producido un error grave.", player, 255, 0, 0) return end
-						if tonumber(sql3.diferencia) < 5 then 
+						local sql = exports.sql:query_assoc_single("SELECT DATE(created) AS fecha1, CURRENT_DATE AS fecha2 FROM `characters` WHERE characterID = "..exports.players:getCharacterID(player))
+						local diferencia = nil
+						if sql and sql.fecha1 and sql.fecha2 then
+							local y1, m1, d1 = tostring(sql.fecha1):match("(%d%d%d%d)%-(%d%d)%-(%d%d)")
+							local y2, m2, d2 = tostring(sql.fecha2):match("(%d%d%d%d)%-(%d%d)%-(%d%d)")
+							if y1 and y2 then
+								local t1 = os.time({ year = tonumber(y1), month = tonumber(m1), day = tonumber(d1), hour = 0, min = 0, sec = 0 })
+								local t2 = os.time({ year = tonumber(y2), month = tonumber(m2), day = tonumber(d2), hour = 0, min = 0, sec = 0 })
+								diferencia = math.floor((t2 - t1) / 86400)
+							end
+						end
+						if not diferencia then outputChatBox("Se ha producido un error grave.", player, 255, 0, 0) return end
+						if tonumber(diferencia) < 5 then 
 							exports.logs:addLogMessage("/pagos_nuevos/"..getPlayerName(player):gsub("_", " "), "Cantidad $"..tostring(amount).." pagado a "..tostring(name)..".")
 							outputChatBox("Hola, nuevo. Si te acaban de estafar, usa F1 y abre incidencia para que te devolvamos tu dinero.", player, 0, 255, 0)
 							outputChatBox("Has recibido un pago de un nuevo. Si le has estafado, DEVUELVELO O SERÁS BANEADO PERMANENTEMENTE.", other, 255, 0, 0)
